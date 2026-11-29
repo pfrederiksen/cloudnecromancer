@@ -1,3 +1,5 @@
+![cloudnecromancer](docs/images/header.png)
+
 # CloudNecromancer
 
 Reconstruct point-in-time AWS infrastructure snapshots by replaying CloudTrail events.
