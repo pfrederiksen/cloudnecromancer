@@ -32,7 +32,7 @@ brews:
       name: homebrew-tap
     directory: Formula
     homepage: "https://github.com/pfrederiksen/cloudnecromancer"
-    description: "Reconstruct point-in-time AWS infrastructure snapshots by replaying CloudTrail events"
+    description: "Reconstruct point-in-time AWS infrastructure snapshots from CloudTrail events"
     license: "MIT"
     test: |
       system "#{bin}/cloudnecromancer", "--quiet", "--help"
