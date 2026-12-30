@@ -401,7 +401,7 @@ CI (`.github/workflows/ci.yml`) runs `go vet`, `go test -race` with coverage, a 
 ### Release process
 
 1. Tag a version matching `v*` (for example `v1.2.3`) and push the tag.
-2. `.github/workflows/release.yml` builds CGO-enabled binaries for `linux/amd64`, `darwin/amd64`, and `darwin/arm64`, uploads archives plus `checksums.txt` to the GitHub Release, and updates `Formula/cloudnecromancer.rb` in `pfrederiksen/homebrew-tap`.
+2. `.github/workflows/release.yml` builds CGO-enabled binaries on Ubuntu runners for `linux/amd64`, `darwin/amd64`, and `darwin/arm64` (the macOS binaries are cross-compiled with Zig), uploads archives plus `checksums.txt` to the GitHub Release, and updates `Formula/cloudnecromancer.rb` in `pfrederiksen/homebrew-tap`.
 
 ### Adding a new service parser
 

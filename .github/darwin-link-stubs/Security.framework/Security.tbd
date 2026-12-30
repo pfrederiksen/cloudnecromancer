@@ -1,0 +1,9 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ x86_64-macos, arm64-macos ]
+install-name:    '/System/Library/Frameworks/Security.framework/Security'
+current-version: 1
+exports:
+  - targets:         [ x86_64-macos, arm64-macos ]
+    symbols:         [ _SecCertificateCopyData, _SecCertificateCreateWithData, _SecPolicyCreateSSL, _SecTrustCopyCertificateChain, _SecTrustCreateWithCertificates, _SecTrustEvaluateWithError, _SecTrustSetVerifyDate, _SecTrustEvaluate, _SecTrustGetCertificateCount, _SecTrustGetCertificateAtIndex, _SecPolicyCreateBasicX509, _SecTrustSetAnchorCertificates, _SecTrustSetAnchorCertificatesOnly, _SecTrustCopyProperties, _SecTrustSetPolicies, _SecCertificateCopySubjectSummary ]
+...

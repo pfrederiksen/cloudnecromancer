@@ -13,16 +13,15 @@ jobs:
     strategy:
       matrix:
         include:
-          - runner: ubuntu-latest
-            goos: linux
+          - goos: linux
             goarch: amd64
-          - runner: macos-latest
-            goos: darwin
+          - goos: darwin
             goarch: amd64
-          - runner: macos-latest
-            goos: darwin
+            zig_target: x86_64-macos
+          - goos: darwin
             goarch: arm64
-    runs-on: ${{ matrix.runner }}
+            zig_target: aarch64-macos
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -30,16 +29,35 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Install DuckDB dependencies (Linux)
-        if: matrix.goos == 'linux'
+      - name: Install DuckDB build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential
+
+      # macOS binaries are cross-compiled from Linux with Zig. Linking needs the
+      # macOS system libraries that DuckDB and the Go runtime reference, so the
+      # linker resolves them against the stub definitions in
+      # .github/darwin-link-stubs (link-time only; the binaries bind to the real
+      # system libraries at runtime).
+      - name: Install Zig for macOS cross-compilation
+        if: matrix.goos == 'darwin'
+        run: |
+          curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.15.2/zig-x86_64-linux-0.15.2.tar.xz
+          echo "02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239  /tmp/zig.tar.xz" | sha256sum -c -
+          mkdir -p "$HOME/zig"
+          tar -xJf /tmp/zig.tar.xz -C "$HOME/zig" --strip-components=1
+          echo "$HOME/zig" >> "$GITHUB_PATH"
 
       - name: Build
         env:
           CGO_ENABLED: "1"
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
+          ZIG_TARGET: ${{ matrix.zig_target }}
         run: |
+          if [ "$GOOS" = "darwin" ]; then
+            export CC="zig cc -target ${ZIG_TARGET}"
+            export CXX="zig c++ -target ${ZIG_TARGET}"
+            export CGO_LDFLAGS="-L${GITHUB_WORKSPACE}/.github/darwin-link-stubs -F${GITHUB_WORKSPACE}/.github/darwin-link-stubs"
+          fi
           go build -trimpath -ldflags="-s -w" -o cloudnecromancer ./main.go
           tar czf cloudnecromancer_${{ github.ref_name }}_${{ matrix.goos }}_${{ matrix.goarch }}.tar.gz cloudnecromancer
 
